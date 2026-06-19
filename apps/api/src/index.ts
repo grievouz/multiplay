@@ -65,6 +65,14 @@ hono.use("/rpc/*", async (c) => {
   });
   if (!matched) return c.notFound();
   const out = new Response(response.body, response);
+  // The oRPC response is a fresh Response, so re-apply CORS here — headers set
+  // via c.header() in the middleware don't carry onto a raw `new Response`.
+  const origin = c.req.header("origin");
+  if (origin && allowedOrigins.has(origin)) {
+    out.headers.set("access-control-allow-origin", origin);
+    out.headers.set("access-control-allow-credentials", "true");
+    out.headers.append("vary", "origin");
+  }
   if (isNew) out.headers.append("set-cookie", sessionCookie(session.id));
   return out;
 });
