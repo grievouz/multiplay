@@ -14,6 +14,11 @@ type YTPlayerOptions = {
   width?: string | number;
   height?: string | number;
   videoId: string;
+  // Privacy-enhanced host (youtube-nocookie.com) — embeds don't carry the
+  // viewer's signed-in session, so YouTube treats each player as anonymous and
+  // doesn't enforce its one-stream-per-account limit (the "playing on another
+  // device" pause that otherwise breaks simultaneous playback).
+  host?: string;
   playerVars?: Record<string, string | number>;
   events?: {
     onReady?: (event: YTPlayerEvent) => void;
