@@ -56,10 +56,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # api + web need repo-root context so pnpm can see workspace deps
           - service: api
-            context: ./apps/api
+            context: .
             file: ./apps/api/Dockerfile
-          # web needs repo-root context so pnpm can see workspace deps
           - service: web
             context: .
             file: ./apps/web/Dockerfile

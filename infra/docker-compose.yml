@@ -81,26 +81,17 @@ services:
     restart: unless-stopped
     environment:
       TZ: Europe/Berlin
-      # Override the dev URLs from .env (which point at localhost via the
-      # sidecar tunnels) with prod URLs using compose service names + secrets.
+      NODE_ENV: production
+      # Prod overrides: compose service name + secrets (dev uses .env localhost).
       MULTIPLAY_MYSQL_URL: mysql://root:${MYSQL_ROOT_PASSWORD:?}@mysql:3306/${MYSQL_DATABASE:?}
-      MULTIPLAY_REDIS_URL: redis://redis:6379
-      MULTIPLAY_MEILISEARCH_URL: http://meilisearch:7700
-      MULTIPLAY_S3_ENDPOINT_URL: https://hel1.your-objectstorage.com
-      MULTIPLAY_S3_REGION: ${MULTIPLAY_S3_REGION:?}
-      MULTIPLAY_S3_BUCKET: ${MULTIPLAY_S3_BUCKET:?}
-      MULTIPLAY_S3_ACCESS_KEY_ID: ${MULTIPLAY_S3_ACCESS_KEY_ID:?}
-      MULTIPLAY_S3_SECRET_ACCESS_KEY: ${MULTIPLAY_S3_SECRET_ACCESS_KEY:?}
       MULTIPLAY_API_PORT: ${MULTIPLAY_API_PORT:?}
+      # Browser origin allowed to call the api with the session cookie.
+      MULTIPLAY_WEB_ORIGIN: https://${BASE_DOMAIN:?}
     networks:
       - internal
       - traefik_bridge
     depends_on:
       mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      meilisearch:
         condition: service_healthy
     labels:
       com.centurylinklabs.watchtower.enable: true

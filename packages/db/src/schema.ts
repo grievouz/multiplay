@@ -10,44 +10,49 @@ export type Generated<T> =
     ? ColumnType<S, I | undefined, U>
     : ColumnType<T, T | undefined, T>;
 
-export type Json = ColumnType<JsonValue, string, string>;
-
-export type JsonArray = JsonValue[];
-
-export type JsonObject = {
-  [x: string]: JsonValue | undefined;
-};
-
-export type JsonPrimitive = boolean | number | string | null;
-
-export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
-
-export interface Scrapes {
-  byte_size: number | null;
-  content_hash: string | null;
-  content_type: string | null;
+export interface Cards {
   created_at: Generated<Date>;
-  error: string | null;
-  final_url: string | null;
-  http_status: number | null;
   id: string;
-  response_headers: Json | null;
-  target_id: string;
+  name: Generated<string>;
+  play_mode: Generated<"order" | "random">;
+  playlist_id: string;
+  position: Generated<number>;
+  updated_at: Generated<Date>;
 }
 
-export interface ScrapeTargets {
-  claim_token: string | null;
+export interface Playlists {
   created_at: Generated<Date>;
-  fail_count: Generated<number>;
   id: string;
-  last_scraped_at: Date | null;
-  last_status: number | null;
-  next_due_at: Date | null;
+  name: Generated<string>;
+  position: Generated<number>;
+  session_id: string;
+  share_slug: string | null;
+  updated_at: Generated<Date>;
+  visibility: Generated<"private" | "public" | "unlisted">;
+}
+
+export interface Sessions {
+  created_at: Generated<Date>;
+  id: string;
+  last_seen_at: Generated<Date>;
+}
+
+export interface Videos {
+  card_id: string;
+  created_at: Generated<Date>;
+  id: string;
+  position: Generated<number>;
+  start_time: Generated<number>;
+  title: Generated<string>;
   updated_at: Generated<Date>;
   url: string;
+  volume: Generated<number>;
+  youtube_id: string;
 }
 
 export interface DB {
-  scrape_targets: ScrapeTargets;
-  scrapes: Scrapes;
+  cards: Cards;
+  playlists: Playlists;
+  sessions: Sessions;
+  videos: Videos;
 }
