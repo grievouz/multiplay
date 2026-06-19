@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 
 ARG GHCR_OWNER=grievouz
-ARG GHCR_REPO=scritch
+ARG GHCR_REPO=multiplay
 ARG IMAGE_LICENSE=UNLICENSED
 
 LABEL org.opencontainers.image.source="https://github.com/${GHCR_OWNER}/${GHCR_REPO}"

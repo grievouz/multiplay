@@ -5,7 +5,7 @@
 FROM docker.io/library/alpine:3.20
 
 ARG GHCR_OWNER=grievouz
-ARG GHCR_REPO=scritch
+ARG GHCR_REPO=multiplay
 ARG IMAGE_LICENSE=UNLICENSED
 
 LABEL org.opencontainers.image.source="https://github.com/${GHCR_OWNER}/${GHCR_REPO}"
