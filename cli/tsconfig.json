@@ -1,0 +1,12 @@
+{
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@opentui/solid",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": false,
+    "paths": { "~/*": ["./src/*"] }
+  },
+  "include": ["src/**/*", "bin/**/*"]
+}

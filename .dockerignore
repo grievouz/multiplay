@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.vite
+**/*.tsbuildinfo
+.git
+.github
+.vscode
+_old
+infra/data
