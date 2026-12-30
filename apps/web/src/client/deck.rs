@@ -319,6 +319,7 @@ impl Channel {
             Event::Playing => {
                 self.playing.set(true);
                 self.problem.set(None);
+                self.with_embed(Embed::hide_subtitles);
             }
             Event::Paused | Event::AutoplayBlocked => self.playing.set(false),
             Event::Ended => self.finish(),

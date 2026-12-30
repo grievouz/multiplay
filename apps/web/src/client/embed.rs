@@ -42,6 +42,8 @@ extern "C" {
     fn duration(this: &YtPlayer) -> Option<f64>;
     #[wasm_bindgen(method, js_name = getVideoData)]
     fn video_data(this: &YtPlayer) -> JsValue;
+    #[wasm_bindgen(method, js_name = unloadModule, catch)]
+    fn unload_module(this: &YtPlayer, name: &str) -> Result<(), JsValue>;
     #[wasm_bindgen(method)]
     fn destroy(this: &YtPlayer);
 }
@@ -143,6 +145,10 @@ impl Embed {
                 object(&[
                     ("start", start.into()),
                     ("playsinline", 1.into()),
+                    ("controls", 0.into()),
+                    ("disablekb", 1.into()),
+                    ("fs", 0.into()),
+                    ("iv_load_policy", 3.into()),
                     ("rel", 0.into()),
                     ("origin", origin.into()),
                 ])
@@ -191,6 +197,12 @@ impl Embed {
         if volume > 0 {
             self.player.unmute();
         }
+    }
+
+    /// YouTube can turn subtitles on by itself, and its button to turn them off
+    /// is hidden. Undocumented, so it is fine if this stops working.
+    pub fn hide_subtitles(&self) {
+        let _ = self.player.unload_module("captions");
     }
 
     pub fn position(&self) -> Option<f64> {

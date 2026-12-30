@@ -56,7 +56,8 @@ Everything is in `apps/web`:
 | `src/components/` | The interface |
 | `style/main.css` | Tailwind theme and the curtain |
 
-Two things that aren't obvious:
+Three things that aren't obvious:
 
 - Players use `youtube-nocookie.com`. The regular host allows one stream per account and would pause all players but one.
 - YouTube forgets its own end time after any seek, so `client/deck.rs` watches the position and moves on by itself.
+- The players are `inert`. If they noticed the mouse, YouTube would show its title, buttons and suggestions on top of the video.
