@@ -1,37 +1,7 @@
-node_modules/
-dist/
-build/
-.turbo/
-.vite/
-*.tsbuildinfo
-
-# Env / secrets
+target/
+/data/
+*.db
+*.db-shm
+*.db-wal
 .env
-!/.env
-.env.local
-.env.production
-*.pem
-*.key
-
-# Docker volume mounts
-infra/data/
-infra/letsencrypt/
-
-# OS / editor
 .DS_Store
-.idea/
-.vscode/
-*.swp
-
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Old / scratch
-_old/
-.local
-
-# Local Claude working notes / memory
-.claude/

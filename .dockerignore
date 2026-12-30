@@ -1,10 +1,5 @@
-**/node_modules
-**/dist
-**/.turbo
-**/.vite
-**/*.tsbuildinfo
+target
+data
 .git
 .github
-.vscode
-_old
-infra/data
+*.db*

@@ -1,0 +1,298 @@
+@import "tailwindcss" source("../src");
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@font-face {
+    font-family: "Familjen Grotesk";
+    src: url("/fonts/familjen-grotesk-ext.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Familjen Grotesk";
+    src: url("/fonts/familjen-grotesk.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* A dark theatre with a velvet curtain. The light theme is the same room by day. */
+:root {
+    color-scheme: dark;
+    --stage: #190e12;
+    --raise: #2b191f;
+    --lift: #3a232a;
+    --panel: #24151a;
+    --line: #472c34;
+    --ink: #fbeaea;
+    --dim: #c4a2a7;
+    --velvet: #93233b;
+    --fold: #751a2e;
+    --hem: #ff8d98;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --stage: #f5e9e9;
+    --raise: #e9d6d7;
+    --lift: #dfc6c8;
+    --panel: #fcf5f5;
+    --line: #d7bbbe;
+    --ink: #34101a;
+    --dim: #744851;
+    --velvet: #ee9ea9;
+    --fold: #e48896;
+    --hem: #a5203c;
+}
+
+@theme inline {
+    --font-sans: "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --color-stage: var(--stage);
+    --color-raise: var(--raise);
+    --color-lift: var(--lift);
+    --color-panel: var(--panel);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-dim: var(--dim);
+    --color-hem: var(--hem);
+}
+
+@layer base {
+    body {
+        @apply bg-stage font-sans text-[0.9375rem]/[1.35] font-medium text-ink antialiased;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--hem);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .icon {
+        width: 1.125rem;
+        height: 1.125rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .icon-solid {
+        fill: currentColor;
+        stroke-width: 1.5;
+    }
+
+    .icon-small {
+        width: 0.9375rem;
+        height: 0.9375rem;
+    }
+
+    .square-button {
+        @apply grid size-9 flex-none place-items-center rounded-lg text-dim hover:bg-raise hover:text-ink;
+    }
+
+    .strip-button {
+        @apply flex flex-none items-center justify-center bg-raise hover:bg-lift aria-expanded:bg-lift;
+    }
+
+    .soft-button {
+        @apply h-9 rounded-lg bg-lift text-sm font-semibold hover:text-hem;
+    }
+
+    .tab {
+        @apply flex h-9 max-w-60 flex-none items-center truncate rounded-lg px-3;
+    }
+
+    .choice {
+        @apply h-full decoration-hem decoration-2 underline-offset-[5px] hover:text-ink aria-pressed:text-ink aria-pressed:underline;
+    }
+
+    .field:focus-within {
+        outline: 2px solid var(--hem);
+        outline-offset: 2px;
+    }
+
+    /* The number of folds stays the same, so a curtain bunches up as it opens. */
+    .curtain {
+        background: linear-gradient(90deg, var(--fold), var(--velvet) 45%, var(--velvet) 60%, var(--fold)) 0 0 /
+            calc(100% / var(--folds)) 100%;
+    }
+
+    .fader {
+        --thumb: 3px;
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        background: var(--raise);
+
+        &:has(:focus-visible) {
+            z-index: 1;
+            outline: 2px solid var(--hem);
+            outline-offset: 2px;
+        }
+    }
+
+    .fader-curtain {
+        --folds: 12;
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--volume) * 1%);
+        border-right: var(--thumb) solid var(--hem);
+        transition: filter 0.25s;
+    }
+
+    .is-paused .fader-curtain {
+        filter: saturate(0.35);
+    }
+
+    .fader-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        appearance: none;
+        touch-action: pan-y;
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: var(--thumb);
+            height: 100%;
+        }
+
+        &::-moz-range-thumb {
+            width: var(--thumb);
+            height: 100%;
+            border: 0;
+        }
+    }
+
+    /* Curtains close over the parts of the video that won't play. */
+    .trim {
+        --thumb: 28px;
+        --track: calc(100% - var(--thumb));
+        --folds: 5;
+        position: relative;
+        flex: none;
+        height: 52px;
+        margin-block: 8px 10px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--lift);
+
+        &:has(.trim-input:focus-visible) {
+            outline: 2px solid var(--hem);
+            outline-offset: 2px;
+        }
+    }
+
+    .trim-start,
+    .trim-end,
+    .trim-now {
+        position: absolute;
+        inset-block: 0;
+        pointer-events: none;
+    }
+
+    .trim-start {
+        left: 0;
+        width: calc(var(--thumb) / 2 + var(--track) * var(--start));
+        border-right: 4px solid var(--hem);
+    }
+
+    .trim-end {
+        right: 0;
+        width: calc(var(--thumb) / 2 + var(--track) * (1 - var(--end)));
+        border-left: 4px solid var(--hem);
+    }
+
+    .trim-now {
+        left: calc(var(--thumb) / 2 + var(--track) * var(--now));
+        width: 2px;
+        background: var(--ink);
+    }
+
+    /* Two sliders share the track, so only their thumbs may catch the pointer. */
+    .trim-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        outline: 0;
+        background: none;
+        appearance: none;
+        pointer-events: none;
+
+        &::-webkit-slider-runnable-track {
+            height: 100%;
+            background: none;
+        }
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: var(--thumb);
+            height: 52px;
+            opacity: 0;
+            cursor: ew-resize;
+            pointer-events: auto;
+        }
+
+        &::-moz-range-thumb {
+            width: var(--thumb);
+            height: 52px;
+            border: 0;
+            opacity: 0;
+            cursor: ew-resize;
+            pointer-events: auto;
+        }
+    }
+
+    .panel {
+        position: absolute;
+        z-index: 10;
+        top: calc(100% + 6px);
+        right: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel);
+        box-shadow: 0 14px 34px rgb(0 0 0 / 0.45);
+    }
+
+    /* Where supported, the panel opens to the side with more room and stays inside the window. */
+    @supports (position-area: bottom) {
+        [data-player] {
+            anchor-scope: --strip;
+        }
+
+        .panel-anchor {
+            anchor-name: --strip;
+        }
+
+        .panel {
+            position: fixed;
+            inset: auto;
+            position-anchor: --strip;
+            position-area: bottom;
+            position-try: most-height flip-block;
+            width: anchor-size(width);
+            max-height: calc(100% - 14px);
+            margin-block: 6px 8px;
+        }
+    }
+}

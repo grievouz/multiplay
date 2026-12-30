@@ -1,6 +1,0 @@
-{
-  "compilerOptions": {
-    "skipLibCheck": true
-  },
-  "exclude": ["packages/", "apps/", "cli/"]
-}
