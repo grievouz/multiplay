@@ -49,12 +49,8 @@ pub fn PlayerTile(id: i64) -> impl IntoView {
             data-player=id
             aria-label=name
         >
-            // For the mouse only. The button below does the same for everybody else.
-            <div
-                class="relative aspect-video min-h-50 w-full cursor-pointer overflow-hidden rounded-t-[10px] bg-black"
-                on:click=move |_| channel.toggle()
-            >
-                // Inert, so that YouTube doesn't notice the mouse and show its own controls.
+            <div class="relative aspect-video min-h-50 w-full overflow-hidden rounded-t-[10px] bg-black">
+                // Inert, so that YouTube doesn't react to the mouse. Only our own controls do anything.
                 <div node_ref=host inert class="absolute inset-0"></div>
                 <Show when=move || channel.problem.get().is_some()>
                     <p
