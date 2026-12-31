@@ -17,6 +17,8 @@ const TICK: Duration = Duration::from_millis(250);
 const SETTLE_MS: f64 = 1000.0;
 /// How much to play before a new end point, so you can hear where it cuts.
 const END_PREVIEW_SECS: u32 = 3;
+/// The shape of nearly every video, assumed until the player knows better.
+const DEFAULT_ASPECT: f64 = 16.0 / 9.0;
 const MASTER_KEY: &str = "multiplay:volume";
 
 /// The panel that is open below a player.
@@ -116,6 +118,8 @@ pub struct Channel {
     pub playing: RwSignal<bool>,
     pub position: RwSignal<f64>,
     pub live: RwSignal<bool>,
+    /// Width of the current video divided by its height.
+    pub aspect: RwSignal<f64>,
     pub problem: RwSignal<Option<Problem>>,
 }
 
@@ -134,6 +138,7 @@ impl Channel {
             playing: RwSignal::new(false),
             position: RwSignal::new(first.map_or(0.0, |video| video.trim.start.into())),
             live: RwSignal::new(false),
+            aspect: RwSignal::new(DEFAULT_ASPECT),
             problem: RwSignal::new(None),
         };
 
@@ -338,6 +343,12 @@ impl Channel {
         }
         if self.live.get_untracked() != loaded.live {
             self.live.set(loaded.live);
+        }
+        // Rounded to whole pixels, so it wobbles a little.
+        if let Some(aspect) = loaded.aspect
+            && (aspect / self.aspect.get_untracked() - 1.0).abs() > 0.02
+        {
+            self.aspect.set(aspect);
         }
         // For a live stream this would be the time since it began.
         if video.duration_secs.is_none()

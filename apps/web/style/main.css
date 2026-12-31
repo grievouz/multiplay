@@ -126,6 +126,22 @@
             calc(100% / var(--folds)) 100%;
     }
 
+    /* YouTube puts its title and links at the edges of the player, and centres the
+       video. The player is as wide as the video but three times as tall as the
+       screen, which leaves only the video in view. */
+    .screen {
+        container-type: size;
+    }
+
+    .screen-player {
+        position: absolute;
+        top: -100cqh;
+        left: 50%;
+        width: min(100cqw, 100cqh * var(--aspect));
+        height: 300cqh;
+        translate: -50%;
+    }
+
     .fader {
         --thumb: 3px;
         position: relative;

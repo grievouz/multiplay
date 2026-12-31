@@ -83,6 +83,8 @@ pub struct Loaded {
     pub youtube_id: String,
     pub live: bool,
     pub duration: Option<f64>,
+    /// Width divided by height.
+    pub aspect: Option<f64>,
 }
 
 /// A player on the page. It must not be used before it sent [`Event::Ready`].
@@ -210,15 +212,23 @@ impl Embed {
     }
 
     pub fn loaded(&self) -> Option<Loaded> {
-        // Undocumented but long-standing. If it ever goes away, only the
-        // timeline in the trim panel stops working.
+        // Undocumented but long-standing. If it ever goes away, the timeline in
+        // the trim panel stops working and every video is taken for 16:9.
         let data = self.player.video_data();
         let field = |name: &str| Reflect::get(&data, &name.into()).ok();
         Some(Loaded {
             youtube_id: field("video_id")?.as_string()?,
             live: field("isLive")?.is_truthy(),
             duration: self.player.duration().filter(|&secs| secs >= 1.0),
+            aspect: self.aspect(),
         })
+    }
+
+    fn aspect(&self) -> Option<f64> {
+        let field = |object: &JsValue, name: &str| Reflect::get(object, &name.into()).ok();
+        let rect = field(&field(&self.player, "playerInfo")?, "videoContentRect")?;
+        let aspect = field(&rect, "width")?.as_f64()? / field(&rect, "height")?.as_f64()?;
+        (aspect.is_finite() && aspect > 0.0).then_some(aspect)
     }
 
     pub fn destroy(self) {
