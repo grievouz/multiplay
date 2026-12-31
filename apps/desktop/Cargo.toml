@@ -1,0 +1,25 @@
+[package]
+name = "multiplay-desktop"
+version = "0.2.0"
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cpal = "0.18"
+ebur128 = "0.1"
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["font-kit", "runtime_shaders"] }
+multiplay-core = { path = "../../crates/core", features = ["link"] }
+objc2-core-foundation = "0.3"
+objc2-core-video = "0.3"
+rtrb = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-segmentation = "1"
+
+[features]
+# Lets a file of actions drive the app and save pictures, for testing.
+script = ["gpui/test-support", "gpui_platform/test-support"]

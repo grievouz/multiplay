@@ -2,7 +2,52 @@
 
 Play many YouTube videos at once and mix them: rain, a fireplace and some jazz, each with its own volume, queue, start and end.
 
-One Rust app: [Leptos](https://leptos.dev) on [Axum](https://github.com/tokio-rs/axum), Tailwind, and a SQLite file. There are no accounts. A cookie remembers which mixes are yours.
+There are two apps:
+
+- **The web app** (`apps/web`): [Leptos](https://leptos.dev) on [Axum](https://github.com/tokio-rs/axum), Tailwind, and a SQLite file. It shows YouTube's own player. There are no accounts. A cookie remembers which mixes are yours.
+- **The Mac app** (`apps/desktop`): [GPUI](https://gpui.rs), with its own player and sound mixer. yt-dlp finds the streams, FFmpeg decodes them, and every video is brought to the same loudness.
+
+They don't share mixes, but they do share the rules in `crates/core`.
+
+## The Mac app
+
+For Apple Silicon and macOS 15 or newer:
+
+```sh
+brew tap grievouz/tap
+brew trust --cask grievouz/tap/multiplay
+brew install --cask grievouz/tap/multiplay
+```
+
+[Releases](https://github.com/grievouz/multiplay/releases) are signed ad hoc and not notarized by Apple, so macOS may ask you to allow the app in System Settings → Privacy & Security the first time. It downloads yt-dlp when it is first opened, and keeps it current.
+
+To build it yourself, run `brew install ffmpeg`, then `apps/desktop/bundle.sh`. The result is `target/multiplay.app`.
+
+Mixes are kept in `~/Library/Application Support/multiplay/library.json`. For private or age-restricted videos, start it with `MULTIPLAY_BROWSER=safari` (or `chrome`) to use that browser's YouTube login.
+
+| Path in `apps/desktop/src` | What it does |
+| --- | --- |
+| `ui/` | The window |
+| `library.rs` | Mixes and settings, saved as JSON |
+| `deck.rs` | What plays, what comes next, and repairing broken streams |
+| `track.rs` | One playing video: FFmpeg's picture and sound, in sync |
+| `mixer.rs` | Volume scale, even loudness and the limiter |
+| `resolve.rs` | Asks yt-dlp for streams |
+| `updater.rs` | Downloads yt-dlp, and new versions of it once a day |
+
+To develop, run `cargo run --release -p multiplay-desktop` and test with `cargo test -p multiplay-desktop`. The `script` feature lets a file of clicks drive the app and take pictures, see `ui/script.rs`.
+
+## Release
+
+Both apps share a version. Set it in `apps/web/Cargo.toml` and `apps/desktop/Cargo.toml`, then push a tag with the same number:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+That publishes the ARM64 image `ghcr.io/grievouz/multiplay` (tagged with the version and `latest`), a GitHub release with the Mac app, and the new version in [the Homebrew tap](https://github.com/grievouz/homebrew-tap).
+
+# The web app
 
 ## Run it
 
@@ -13,14 +58,6 @@ cargo leptos watch        # http://localhost:3000, reloads on changes
 ```
 
 The database is created at `data/multiplay.db`. Set `DATABASE_URL` to put it elsewhere, for example `sqlite:///var/lib/multiplay.db`.
-
-## Release it
-
-Pushing a version tag builds the ARM64 image and publishes it as `ghcr.io/grievouz/multiplay`, tagged with the version and `latest`:
-
-```sh
-git tag v0.1.0 && git push origin v0.1.0
-```
 
 ## Host it
 
@@ -44,12 +81,11 @@ cargo test -p multiplay --features ssr
 
 ## Find your way around
 
-Everything is in `apps/web`:
+Everything is in `apps/web`, except for the types and rules in `crates/core`:
 
 | Path | What it does |
 | --- | --- |
 | `migrations/` | Database schema, applied on start |
-| `src/model.rs` | Types and rules shared by server and browser |
 | `src/api.rs` | Server functions, the whole API |
 | `src/server/` | Database, visitor cookie, YouTube link lookup |
 | `src/client/` | Browser state: the library, playback, the YouTube player wrapper |

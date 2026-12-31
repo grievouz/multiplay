@@ -1,0 +1,20 @@
+[package]
+name = "multiplay-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+sqlx = { version = "0.9", default-features = false, features = ["derive", "sqlite"], optional = true }
+url = { version = "2", optional = true }
+
+[features]
+# Reading YouTube links.
+link = ["dep:url"]
+# Lets videos be read from database rows.
+sqlx = ["dep:sqlx"]
