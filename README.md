@@ -19,7 +19,7 @@ brew trust --cask grievouz/tap/multiplay
 brew install --cask grievouz/tap/multiplay
 ```
 
-[Releases](https://github.com/grievouz/multiplay/releases) are signed ad hoc and not notarized by Apple, so macOS may ask you to allow the app in System Settings → Privacy & Security the first time. It downloads yt-dlp when it is first opened, and keeps it current.
+It downloads yt-dlp when it is first opened, and keeps it current.
 
 To build it yourself, run `brew install ffmpeg`, then `apps/desktop/bundle.sh`. The result is `target/multiplay.app`.
 
@@ -45,7 +45,7 @@ Both apps share a version. Set it in `apps/web/Cargo.toml` and `apps/desktop/Car
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-That publishes the ARM64 image `ghcr.io/grievouz/multiplay` (tagged with the version and `latest`), a GitHub release with the Mac app, and the new version in [the Homebrew tap](https://github.com/grievouz/homebrew-tap).
+That publishes the ARM64 image `ghcr.io/grievouz/multiplay` (tagged with the version and `latest`) and a GitHub release with the Mac app. Within an hour, [the Homebrew tap](https://github.com/grievouz/homebrew-tap) signs the app, has Apple notarize it, and updates the cask.
 
 # The web app
 
